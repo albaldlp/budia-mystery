@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SAKURA MYSTERY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<canvas id="bg"></canvas>
+<div id="audioBox"><button id="aBtn" title="Música">♪</button><input id="aVol" type="range" min="0" max="100" value="40"></div>
+<div id="toast"></div>
+
+<section id="home" class="scr on">
+ <svg class="logo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="#c8102e" stroke="#d4a24c" stroke-width="5"/><circle cx="100" cy="100" r="76" fill="none" stroke="#fff8ee" stroke-width="1.5" stroke-dasharray="3 5"/>
+ <g transform="translate(100 100)" fill="#fff8ee"><ellipse cx="0" cy="-34" rx="17" ry="25"/><ellipse cx="0" cy="-34" rx="17" ry="25" transform="rotate(72)"/><ellipse cx="0" cy="-34" rx="17" ry="25" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="17" ry="25" transform="rotate(216)"/><ellipse cx="0" cy="-34" rx="17" ry="25" transform="rotate(288)"/><circle r="9" fill="#d4a24c"/></g></svg>
+ <h1>SAKURA<br>MYSTERY</h1><p class="jp">桜ミステリー</p>
+ <button class="btn big" id="bPlay" data-i="play"></button>
+ <button class="btn" id="bHow" data-i="how"></button>
+ <button class="btn" id="bCust" data-i="cust"></button>
+ <select id="lang"><option value="es">Español</option><option value="en">English</option></select>
+</section>
+
+<section id="how" class="scr"><div class="card"><h2 data-i="how"></h2><div id="howText"></div><button class="btn" data-go="home" data-i="back"></button></div></section>
+
+<section id="custom" class="scr"><div class="card wide"><h2 data-i="cust"></h2>
+ <div class="cust"><canvas id="prev" width="220" height="240"></canvas><div id="opts"></div></div>
+ <button class="btn" id="bCustBack" data-i="back"></button></div></section>
+
+<section id="join" class="scr"><div class="card"><h2 data-i="play"></h2>
+ <label data-i="name"></label><input id="nameIn" maxlength="14" autocomplete="off">
+ <button class="btn big" id="bCreate" data-i="create"></button>
+ <div class="or">· · ·</div>
+ <label data-i="code"></label><input id="codeIn" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:.4em;text-align:center">
+ <button class="btn" id="bJoin" data-i="join"></button>
+ <p id="err" class="err"></p><button class="btn ghost" data-go="home" data-i="back"></button></div></section>
+
+<section id="lobby" class="scr"><div class="card wide"><div class="lhead"><div><small data-i="code"></small><div id="lcode" class="code"></div></div><button class="btn sm" id="bCopy" data-i="copy"></button></div>
+ <div id="lcount"></div><div id="lplayers"></div>
+ <div id="lset"><label><span data-i="imp"></span><select id="sImp"><option>1</option><option>2</option></select></label>
+  <label><span data-i="kcd"></span><select id="sKcd"><option>15</option><option>30</option><option>45</option><option>60</option></select></label>
+  <label><span data-i="speed"></span><select id="sSpd"><option value="0.85">-</option><option value="1">=</option><option value="1.2">+</option></select></label></div>
+ <p id="lmsg"></p>
+ <div class="row"><button class="btn big" id="bStart" data-i="start"></button><button class="btn" id="bLCust" data-i="cust"></button><button class="btn ghost" id="bLeave" data-i="leave"></button></div></div></section>
+
+<section id="game" class="scr">
+ <canvas id="cv"></canvas>
+ <div id="hud"><div id="progW"><div id="prog"></div></div><div id="role"></div><div id="tasks"></div><div id="conn"></div></div>
+ <div id="joy"><div id="knob"></div></div>
+ <div id="acts"><button class="act" id="bSab" data-i="sab"></button><button class="act" id="bRep" data-i="report"></button><button class="act kill" id="bKill" data-i="kill"></button><button class="act use" id="bUse" data-i="use"></button></div>
+ <div id="sabMenu"><button data-s="blackout" data-i="s_black"></button><button data-s="lock" data-i="s_lock"></button><button data-s="distract" data-i="s_dist"></button></div>
+ <div id="reveal"></div>
+ <div id="mini"><div class="card"><h3 id="miniT"></h3><p id="miniH"></p><div id="miniB"></div><button class="btn sm ghost" id="miniX" data-i="close"></button></div></div>
+ <div id="meet"><div class="card wide"><h2 id="mtitle"></h2><div id="mtimer"></div><div id="mcards"></div><div id="mres"></div>
+  <div id="mchat"></div><div class="row"><input id="chatIn" maxlength="120"><button class="btn sm" id="chatBtn">➤</button></div></div></div>
+ <div id="end"><div class="card"><h1 id="eT"></h1><div id="eRoles"></div><div class="row"><button class="btn big" id="bAgain" data-i="again"></button><button class="btn ghost" id="bEndLeave" data-i="leave"></button></div><p id="eMsg"></p></div></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
+<script src="js/config.js"></script><script src="js/map.js"></script><script src="js/art.js"></script><script src="js/main.js"></script>
+</body></html>
