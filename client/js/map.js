@@ -1,13 +1,39 @@
-// Mapa compartido por cliente y servidor (una sola fuente de verdad)
+// Casa del pueblo de BUDIA MYSTERY. Compartido por cliente y servidor.
 (function(g){
-const M={W:1800,H:1200,
-Z:[{id:'templo',x:100,y:100,w:450,h:300},{id:'cerezos',x:700,y:100,w:450,h:300},{id:'te',x:1250,y:100,w:450,h:300},
-{id:'mercado',x:100,y:800,w:450,h:300},{id:'puente',x:700,y:500,w:450,h:200},{id:'entreno',x:700,y:800,w:450,h:300},{id:'zen',x:1250,y:800,w:450,h:300}],
-ST:[{id:'te',x:1475,y:340},{id:'casa',x:1350,y:200},{id:'flores',x:925,y:340},{id:'ofrenda',x:325,y:340},{id:'farol',x:325,y:1040},{id:'zen',x:1475,y:1040},{id:'fix',x:925,y:1040,sab:1}],
-SPAWN:{x:925,y:580},BTN:{x:925,y:650},
-LOCK:{x:620,y:440,w:560,h:20}};
-M.PROPS=M.Z.filter(z=>z.id!='puente').map(z=>({x:z.x+z.w/2-45,y:z.y+z.h/2-30,w:90,h:60}));
-M.FENCES=[{x:0,y:440,w:620,h:20},{x:1180,y:440,w:620,h:20},{x:0,y:740,w:620,h:20},{x:1180,y:740,w:620,h:20}];
-M.OBS=M.PROPS.concat(M.FENCES);
+const T=16,o1=2700,o2=5400;
+const seg=(a,b,gs)=>{const o=[];let c=a;for(const[x,y]of[...gs].sort((p,q)=>p[0]-q[0])){if(x>c)o.push([c,x]);c=y}if(c<b)o.push([c,b]);return o};
+const H=(x1,x2,y,gs=[])=>seg(x1,x2,gs).map(([a,b])=>({x:a,y:y-T/2,w:b-a,h:T}));
+const V=(y1,y2,x,gs=[])=>seg(y1,y2,gs).map(([a,b])=>({x:x-T/2,y:a,w:T,h:b-a}));
+const W=[].concat(
+ // planta baja + patio + anexo
+ H(0,1500,0),H(0,1500,1600),V(0,1600,0),V(0,800,1500),V(900,1600,1500),H(420,1500,800),H(420,1500,900),
+ V(0,1600,420,[[140,260],[1000,1120],[1370,1490]]),
+ H(720,1500,400,[[1000,1160]]),H(420,720,400,[[520,620]]),V(400,800,720,[[560,680]]),
+ V(900,1250,960,[[1030,1130]]),H(420,960,1250,[[650,750]]),H(960,1500,1250,[[1200,1300]]),V(1250,1600,960,[[1380,1480]]),
+ // planta primera
+ H(o1,o1+1500,0),H(o1,o1+1500,800),V(0,800,o1),V(0,800,o1+1500),
+ H(o1,o1+1500,400,[[o1+200,o1+320],[o1+700,o1+820],[o1+1010,o1+1090]]),V(0,400,o1+500),V(0,400,o1+1000),V(400,800,o1+1100,[[560,680]]),
+ // planta segunda
+ H(o2,o2+1500,0),H(o2,o2+1500,800),V(0,800,o2),V(0,800,o2+1500),
+ H(o2,o2+1500,400,[[o2+200,o2+300],[o2+540,o2+660],[o2+850,o2+950],[o2+1110,o2+1190]]),V(0,400,o2+700),V(0,400,o2+1100),
+ V(400,800,o2+500,[[560,680]]),V(400,800,o2+1200,[[560,680]]));
+const R=(id,n,x,y,w,h,t)=>({id,n,x,y,w,h,t});
+const F=(x,y,w,h,e)=>({x,y,w,h,e});
+const M={W:o2+1500,H:1600,WALLS:W,
+FL:[{id:'pb',n:'Planta baja',x:0,y:0,w:1500,h:1600},{id:'p1',n:'Planta primera',x:o1,y:0,w:1500,h:800},{id:'p2',n:'Planta segunda',x:o2,y:0,w:1500,h:800}],
+ROOMS:[R('patio','Patio de entrada',0,0,420,1600,'g'),R('cocina','Cocina',420,0,1080,400,'k'),R('bano0','Baño',420,400,300,400,'t'),R('salon','Salón',720,400,780,400,'w'),
+ R('taller','Taller',420,900,540,350,'a'),R('comedor','Salón comedor',960,900,540,350,'w'),R('juegos','Salón de juegos',420,1250,540,350,'c'),R('pocho','Pocho baño',960,1250,540,350,'t'),
+ R('anf','Habitación de los anfitriones',o1,0,500,400,'c'),R('inv','Habitación de invitados',o1+500,0,500,400,'c'),R('lit','Habitación de literas',o1+1000,0,500,400,'c'),R('pas1','Pasillo',o1,400,1100,400,'w'),R('bano1','Baño',o1+1100,400,400,400,'t'),
+ R('boh','Buhardilla',o2,0,700,400,'a'),R('ps','Hab. de Patricia soltera',o2+700,0,400,400,'c'),R('pc','Hab. de Patricia casada',o2+1100,0,400,400,'c'),R('nin','Habitación de los niños',o2,400,500,400,'c'),R('pas2','Pasillo',o2+500,400,700,400,'w'),R('bano2','Baño',o2+1200,400,300,400,'t')],
+FURN:[F(440,20,400,50,'🍳'),F(1150,150,200,90,'🍽️'),F(760,640,200,70,'🛋️'),F(860,410,100,40,'🔥'),F(1300,440,70,70,'🎄'),F(440,640,80,100,'🚽'),F(620,420,90,60,'🛁'),
+ F(60,60,100,100,'🌳'),F(300,200,70,60,'🪵'),F(200,700,80,80,'🪣'),F(120,1150,160,40,'🪴'),
+ F(450,930,300,50,'🔨'),F(1050,1020,340,110,'🍽️'),F(480,1300,200,100,'🎱'),F(1400,1280,70,70,'🚽'),
+ F(o1+40,40,160,200,'🛏️'),F(o1+540,40,160,200,'🛏️'),F(o1+760,40,160,200,'🛏️'),F(o1+1040,40,100,200,'🛏️'),F(o1+1180,40,100,200,'🛏️'),F(o1+1140,440,80,100,'🚽'),
+ F(o2+60,50,120,70,'🧳'),F(o2+500,40,150,90,'📦'),F(o2+740,40,150,190,'🛏️'),F(o2+1140,40,200,190,'🛏️'),F(o2+30,640,160,100,'🛏️'),F(o2+220,640,160,100,'🛏️'),F(o2+1250,440,80,100,'🚽')],
+ST:[{id:'cafe',x:640,y:300},{id:'platos',x:1250,y:100},{id:'arbol',x:1335,y:545},{id:'chimenea',x:910,y:520},{id:'regalos',x:800,y:1500},{id:'lena',x:200,y:300},
+ {id:'plantas',x:220,y:1200},{id:'herr',x:700,y:1100},{id:'juguetes',x:o2+250,y:560},{id:'cama',x:o1+250,y:200},{id:'fix',x:o2+350,y:200,sab:1}],
+STAIRS:[{x:1400,y:620,w:80,h:110,lx:o1+170,ly:650},{x:o1+30,y:600,w:70,h:110,lx:1330,ly:680},{x:o1+900,y:600,w:70,h:110,lx:o2+700,ly:730},{x:o2+560,y:690,w:70,h:90,lx:o1+830,ly:650}],
+SPAWN:{x:1000,y:200},BTN:{x:1000,y:340},LOCK:{x:1000,y:392,w:160,h:16}};
+M.OBS=W.concat(M.FURN);
 if(typeof module!='undefined')module.exports=M;else g.MAP=M;
 })(this);

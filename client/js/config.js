@@ -1,3 +1,2 @@
-// URL del backend. Vacío = mismo origen (útil en local: http://localhost:3000)
-// En GitHub Pages pon aquí la URL de Render, p. ej. 'https://sakura-mystery.onrender.com'
+// URL del backend (Render). Vacío = mismo origen (local: http://localhost:3000)
 window.SERVER_URL = 'https://budia-mystery.onrender.com';

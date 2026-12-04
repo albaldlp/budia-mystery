@@ -1,11 +1,11 @@
-# 🌸 SAKURA MYSTERY
+# 🌸 BUDIA MYSTERY
 
-Juego multijugador online de deducción social (estilo Among Us) con estética japonesa kawaii. 4–10 jugadores, salas privadas por código, tiempo real con **Socket.io**.
+Juego multijugador online de deducción social (estilo Among Us) con estética cozy tipo Animal Crossing. 4–15 jugadores, salas privadas por código, tiempo real con **Socket.io**.
 
 ## Arquitectura
 ```
 client/   Frontend estático (HTML + CSS + JS, Canvas 2D). Va a GitHub Pages.
-  js/map.js     Mapa compartido (zonas, colisiones, estaciones de tareas). Lo usan cliente Y servidor.
+  js/map.js     Mapa compartido (casa, paredes, muebles, escaleras, tareas). Lo usan cliente Y servidor.
   js/art.js     Personajes, mapa y pétalos dibujados por código (sin imágenes externas).
   js/main.js    UI, red, minijuegos, reuniones, audio, i18n (ES/EN).
   js/config.js  URL del backend  <- aquí pones la URL de Render.
@@ -33,7 +33,7 @@ Abre 4 pestañas (o móviles por IP local). Pestaña 1: JUGAR → nombre → *Cr
 4. URL: `https://TU_USUARIO.github.io/NOMBRE_REPO/`. *Copiar invitación* genera un enlace `?sala=CODIGO`.
 
 ## Cómo probar una partida
-Crea sala, une a 3+ jugadores, inicia. Tripulantes: ✦ dorados = tareas (té, casa, flores, ofrenda, farolillos, zen). Impostor: ELIMINAR cerca de alguien; REPORTAR convoca reunión; la campana roja del puente = reunión de emergencia (1 por jugador). Sabotajes: apagón (se arregla en ⚡ del dojo), bloqueo del acceso norte 20 s, distracción. Con ≥7 jugadores se pueden poner 2 impostores. Reconexión: recarga la pestaña (60 s de margen).
+Crea sala, une a 3+ jugadores, inicia. Tripulantes: ✦ dorados = tareas (té, casa, flores, ofrenda, farolillos, zen). Impostor: ELIMINAR cerca de alguien; REPORTAR convoca reunión; la campana roja del puente = reunión de emergencia (1 por jugador). Sabotajes: apagón (se arregla en ⚡ del dojo), bloqueo del acceso norte 20 s, distracción. Con ≥7 jugadores se pueden poner 2 impostores y con ≥11, 3. Reconexión: recarga la pestaña (60 s de margen).
 
 Controles: WASD/flechas · E usar · Q eliminar · R reportar · móvil: joystick + botones.
 

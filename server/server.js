@@ -8,7 +8,7 @@ const R=14,SPEED=185,KILL_R=75,USE_R=85,REP_R=100;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const newCode=()=>{let c;do{c=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[rnd(23)]).join('')}while(rooms[c]);return c};
 const ci=(v,m)=>Math.max(0,Math.min(m-1,parseInt(v)||0));
-const cleanLook=l=>{l=l||{};return{color:ci(l.color,10),kimono:ci(l.kimono,6),hat:ci(l.hat,4),mask:ci(l.mask,2),umb:ci(l.umb,2),acc:ci(l.acc,4),face:ci(l.face,4)}};
+const cleanLook=l=>{l=l||{};return{color:ci(l.color,10),jersey:ci(l.jersey,6),hat:ci(l.hat,6),acc:ci(l.acc,5),held:ci(l.held,3),face:ci(l.face,4)}};
 const cleanName=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,14)||'Anónimo';
 function mkPlayer(r,d){const id=crypto.randomBytes(3).toString('hex');
  const p={id,token:crypto.randomUUID(),name:cleanName(d.name),look:cleanLook(d.look),connected:true,alive:true,x:MAP.SPAWN.x,y:MAP.SPAWN.y,dx:0,dy:0,role:null,tasks:[],done:{},opened:{},meet:1,killAt:0,dc:0};
@@ -28,11 +28,11 @@ function view(r,p){const end=r.phase=='end',ghost=!p.alive||end,imp=p.role=='imp
   players:Object.values(r.players).map(q=>{const o={id:q.id,name:q.name,look:q.look,connected:q.connected,alive:q.alive};
    if(q.alive||ghost){o.x=Math.round(q.x);o.y=Math.round(q.y)}if(end)o.role=q.role;return o})}}
 function startGame(r){for(const id in r.players)if(!r.players[id].connected)delete r.players[id];
- const ps=shuf(Object.values(r.players)),n=ps.length,ni=n>=7?r.settings.imp:1,pool=MAP.ST.filter(t=>!t.sab).map(t=>t.id);
+ const ps=shuf(Object.values(r.players)),n=ps.length,ni=n>=11?r.settings.imp:n>=7?Math.min(2,r.settings.imp):1,pool=MAP.ST.filter(t=>!t.sab).map(t=>t.id);
  r.done=0;r.total=0;
  ps.forEach((p,i)=>{p.role=i<ni?'imp':'crew';p.alive=true;p.done={};p.opened={};p.meet=1;p.killAt=Date.now()+r.settings.kcd*1000;
   p.tasks=shuf(pool).slice(0,4);if(p.role=='crew')r.total+=4;
-  const a=i/n*6.283;p.x=MAP.SPAWN.x+Math.cos(a)*50;p.y=MAP.SPAWN.y+Math.sin(a)*50;p.dx=p.dy=0});
+  const a=i/n*6.283;p.x=MAP.SPAWN.x+Math.cos(a)*80;p.y=MAP.SPAWN.y+Math.sin(a)*80;p.dx=p.dy=0});
  Object.assign(r,{phase:'play',bodies:[],blackout:false,lockUntil:0,sabAt:Date.now()+20000,m:null,winner:null,distractUntil:0})}
 function check(r){if(r.phase=='lobby'||r.phase=='end')return false;
  const L=Object.values(r.players).filter(p=>p.alive),im=L.filter(p=>p.role=='imp').length,cr=L.length-im;let w=null;
@@ -49,16 +49,17 @@ function tally(r){const m=r.m,al=Object.values(r.players).filter(p=>p.alive),cnt
 function tickRoom(r,now){let ch=false;
  if(!r.players[r.host]||!r.players[r.host].connected){const n=Object.values(r.players).find(q=>q.connected);if(n&&n.id!=r.host){r.host=n.id;ch=true}}
  if(r.phase=='play'){const dt=.033;
-  for(const p of Object.values(r.players))if(p.alive&&p.connected&&(p.dx||p.dy)){const sp=SPEED*r.settings.speed*dt;
+  for(const p of Object.values(r.players))if(p.connected&&(p.dx||p.dy)){const sp=SPEED*r.settings.speed*dt;
    let nx=Math.max(20,Math.min(MAP.W-20,p.x+p.dx*sp)),ny=Math.max(20,Math.min(MAP.H-20,p.y+p.dy*sp));
-   if(!hit(r,nx,p.y,p.x,p.y))p.x=nx;if(!hit(r,p.x,ny,p.x,p.y))p.y=ny}
+   if(!p.alive){p.x=nx;p.y=ny}else{if(!hit(r,nx,p.y,p.x,p.y))p.x=nx;if(!hit(r,p.x,ny,p.x,p.y))p.y=ny}}
+  for(const p of Object.values(r.players))if(p.connected&&now>(p.tpAt||0))for(const s of MAP.STAIRS)if(p.x>s.x&&p.x<s.x+s.w&&p.y>s.y&&p.y<s.y+s.h){p.x=s.lx;p.y=s.ly;p.tpAt=now+1200;break}
   if(r.lockUntil&&now>r.lockUntil){r.lockUntil=0;ch=true}}
  if(r.phase=='meeting'){const m=r.m;
   if(m.stage=='vote'){const al=Object.values(r.players).filter(p=>p.alive&&p.connected);
    if(al.every(p=>m.votes[p.id])&&m.until-now>3000&&now-m.at>12000)m.until=now+3000;
    if(now>m.until){tally(r);ch=true}}
   else if(now>m.until){r.phase='play';r.m=null;r.lockUntil=0;
-   const L=Object.values(r.players).filter(p=>p.alive);L.forEach((p,i)=>{const a=i/L.length*6.283;p.x=MAP.SPAWN.x+Math.cos(a)*50;p.y=MAP.SPAWN.y+Math.sin(a)*50;p.killAt=Math.max(p.killAt,now+10000)});
+   const L=Object.values(r.players).filter(p=>p.alive);L.forEach((p,i)=>{const a=i/L.length*6.283;p.x=MAP.SPAWN.x+Math.cos(a)*80;p.y=MAP.SPAWN.y+Math.sin(a)*80;p.killAt=Math.max(p.killAt,now+10000)});
    check(r);ch=true}}
  for(const p of Object.values(r.players))if(!p.connected){const g=now-p.dc;
   if(r.phase=='lobby'&&g>15000){delete r.players[p.id];ch=true}
@@ -74,20 +75,20 @@ io.on('connection',s=>{
   const p=mkPlayer(r,d||{});r.host=p.id;bind(r,p);cb(ok(r,p));emit(r)});
  s.on('join',(d,cb)=>{const r=rooms[String((d||{}).code||'').toUpperCase().trim()];
   if(!r)return cb({ok:false,err:'noroom'});if(r.phase!='lobby')return cb({ok:false,err:'started'});
-  if(Object.keys(r.players).length>=10)return cb({ok:false,err:'full'});
+  if(Object.keys(r.players).length>=15)return cb({ok:false,err:'full'});
   const p=mkPlayer(r,d);bind(r,p);cb(ok(r,p));emit(r)});
  s.on('rejoin',(d,cb)=>{const r=rooms[String((d||{}).code||'')];const p=r&&Object.values(r.players).find(q=>q.token===d.token);
   if(!p)return cb({ok:false,err:'noroom'});bind(r,p);cb(ok(r,p));emit(r)});
  s.on('look',l=>{const c=ctx();if(c&&c.r.phase=='lobby'){c.p.look=cleanLook(l);emit(c.r)}});
  s.on('settings',d=>{const c=ctx();if(!c||c.r.host!=c.p.id||c.r.phase!='lobby')return;d=d||{};
-  c.r.settings={imp:d.imp==2?2:1,kcd:Math.max(10,Math.min(60,parseInt(d.kcd)||30)),speed:[.85,1,1.2].includes(+d.speed)?+d.speed:1};emit(c.r)});
+  c.r.settings={imp:[2,3].includes(+d.imp)?+d.imp:1,kcd:Math.max(10,Math.min(60,parseInt(d.kcd)||30)),speed:[.85,1,1.2].includes(+d.speed)?+d.speed:1};emit(c.r)});
  s.on('start',()=>{const c=ctx();if(!c||c.r.host!=c.p.id||c.r.phase!='lobby')return;
   if(Object.values(c.r.players).filter(q=>q.connected).length<4)return s.emit('err','min');startGame(c.r);emit(c.r)});
  s.on('input',d=>{const c=ctx();if(!c||!d)return;let x=+d.dx||0,y=+d.dy||0;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}c.p.dx=x;c.p.dy=y});
  const near=(p,t,r)=>dist(p,t)<=r;
- s.on('taskopen',id=>{const c=ctx();if(!c||c.r.phase!='play'||!c.p.alive)return;const st=MAP.ST.find(t=>t.id==id);
+ s.on('taskopen',id=>{const c=ctx();if(!c||c.r.phase!='play')return;const st=MAP.ST.find(t=>t.id==id);
   if(st&&near(c.p,st,USE_R))c.p.opened[id]=Date.now()});
- s.on('taskdone',id=>{const c=ctx();if(!c)return;const{r,p}=c;if(r.phase!='play'||!p.alive||p.role!='crew')return;
+ s.on('taskdone',id=>{const c=ctx();if(!c)return;const{r,p}=c;if(r.phase!='play'||p.role!='crew')return;
   const st=MAP.ST.find(t=>t.id==id);if(!st||!near(p,st,USE_R+20)||!p.opened[id]||Date.now()-p.opened[id]<1500)return;delete p.opened[id];
   if(st.sab){if(r.blackout){r.blackout=false;emit(r)}return}
   if(!p.tasks.includes(id)||p.done[id])return;p.done[id]=1;r.done++;check(r);emit(r)});
@@ -98,7 +99,7 @@ io.on('connection',s=>{
  s.on('emergency',()=>{const c=ctx();if(!c)return;const{r,p}=c;if(r.phase!='play'||!p.alive||p.meet<1||!near(p,MAP.BTN,USE_R))return;p.meet--;meet(r,p,null)});
  s.on('sabotage',t=>{const c=ctx();if(!c)return;const{r,p}=c;if(r.phase!='play'||!p.alive||p.role!='imp'||Date.now()<r.sabAt)return;
   if(t=='blackout'&&!r.blackout)r.blackout=true;else if(t=='lock'&&!r.lockUntil)r.lockUntil=Date.now()+20000;
-  else if(t=='distract'){r.distractUntil=Date.now()+10000;const z=MAP.Z[rnd(7)];r.distractPos={x:z.x+z.w/2,y:z.y+z.h/2}}else return;
+  else if(t=='distract'){r.distractUntil=Date.now()+10000;const z=MAP.ROOMS[rnd(MAP.ROOMS.length)];r.distractPos={x:z.x+z.w/2,y:z.y+z.h/2}}else return;
   r.sabAt=Date.now()+30000;emit(r)});
  s.on('vote',t=>{const c=ctx();if(!c)return;const{r,p}=c;if(r.phase!='meeting'||r.m.stage!='vote'||!p.alive||r.m.votes[p.id])return;
   if(t!='skip'&&!(r.players[t]&&r.players[t].alive))return;r.m.votes[p.id]=t;emit(r)});
